@@ -1,31 +1,38 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import Link from 'next/link';
-import CartIcon from '../cart/CartIcon';
+import { usePathname, useRouter } from 'next/navigation';
+import { Bars3Icon, MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import CartModal from '../cart/CartModal';
+import { useCart } from '@/context/CartContext';
 import { getUserFromToken } from '../../../hooks/useAuth';
-import { UserCircleIcon, Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
-import { motion, AnimatePresence } from 'framer-motion';
+import { DEPARTMENTS, categoryHref } from '@/lib/categories';
+
+const menuLink = 'block px-4 py-3 hover:bg-label';
 
 export default function Header() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { itemCount } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<{ id: string; email: string } | null>(null);
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Runs on every page change, so logging in or out shows up straight away
+  useEffect(() => {
+    setUser(getUserFromToken());
+    setAccountOpen(false);
+    setMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
-    const loggedInUser = getUserFromToken();
-    setUser(loggedInUser);
-
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    if (!accountOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setAccountOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [accountOpen]);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -33,195 +40,147 @@ export default function Header() {
     window.location.href = '/';
   };
 
+  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const term = String(new FormData(e.currentTarget).get('search') ?? '').trim();
+    setMenuOpen(false);
+    router.push(term ? `/products?search=${encodeURIComponent(term)}` : '/products');
+  };
+
+  const searchForm = (className: string) => (
+    <form onSubmit={handleSearch} role="search" className={`relative ${className}`}>
+      <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
+      <input
+        type="search"
+        name="search"
+        aria-label="Search products"
+        placeholder="Search products"
+        className="h-11 w-full border border-transparent bg-tile pl-10 pr-3 placeholder:text-muted focus:border-ink focus:bg-white focus:outline-none"
+      />
+    </form>
+  );
+
+  const shopLinks = [
+    { href: '/products', label: 'All products' },
+    ...DEPARTMENTS.map((name) => ({ href: categoryHref(name), label: name })),
+  ];
+
   return (
-    <header className={`sticky top-0 z-50 transition-all duration-300 ${
-      scrolled
-        ? 'bg-slate-900/95 backdrop-blur-xl shadow-lg shadow-cyan-500/5'
-        : 'bg-slate-900/80 backdrop-blur-md'
-    }`}>
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-20 items-center">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="relative w-10 h-10">
-              <div className="absolute inset-0 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg blur-md opacity-60 group-hover:opacity-100 transition-opacity"></div>
-              <div className="relative w-full h-full bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">
-                S
-              </div>
-            </div>
-            <span className="text-2xl font-bold text-white">
-              Sellby
+    <header className="sticky top-0 z-50 border-b border-base-300 bg-white">
+      <div className="wrap flex h-18 items-center gap-3 lg:gap-8">
+        <Link href="/" className="display text-4xl">
+          Sellby
+        </Link>
+
+        <nav aria-label="Departments" className="hidden items-center gap-6 lg:flex">
+          {shopLinks.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className="sentence whitespace-nowrap font-medium decoration-2 underline-offset-8 hover:underline"
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+
+        {searchForm('ml-auto hidden w-full max-w-xs lg:block')}
+
+        <div className="ml-auto flex items-center gap-1 lg:ml-0">
+          <div
+            className="relative"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setAccountOpen(false);
+            }}
+          >
+            {user ? (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={accountOpen}
+                  onClick={() => setAccountOpen(!accountOpen)}
+                  className="h-11 px-3 font-medium hover:bg-tile"
+                >
+                  Account
+                </button>
+                {accountOpen && (
+                  <div className="absolute right-0 top-full w-60 border border-ink bg-white">
+                    <p className="truncate border-b border-base-300 px-4 py-3 text-sm text-muted">
+                      {user.email}
+                    </p>
+                    <Link href="/auth/profile" className={menuLink}>
+                      Profile
+                    </Link>
+                    <Link href="/auth/orders" className={menuLink}>
+                      Orders
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className={`${menuLink} w-full border-t border-base-300 text-left`}
+                    >
+                      Log out
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <Link
+                href="/auth/login"
+                className="flex h-11 items-center whitespace-nowrap px-3 font-medium hover:bg-tile"
+              >
+                Log in
+              </Link>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            aria-label={`Open cart, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
+            className="flex h-11 items-center gap-2 bg-ink px-4 font-medium text-white"
+          >
+            Cart
+            <span
+              className={`min-w-6 px-1.5 text-center text-sm font-bold tabular-nums leading-6 ${
+                itemCount > 0 ? 'bg-label text-ink' : 'bg-white/15'
+              }`}
+            >
+              {itemCount}
             </span>
-          </Link>
+          </button>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            <Link
-              href="/products"
-              className="relative text-sm font-medium text-slate-300 hover:text-white transition-colors group"
-            >
-              Products
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-cyan-500 to-blue-600 group-hover:w-full transition-all duration-300"></span>
-            </Link>
-            <Link
-              href="/products?category=electronics"
-              className="relative text-sm font-medium text-slate-300 hover:text-white transition-colors group"
-            >
-              Electronics
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-cyan-500 to-blue-600 group-hover:w-full transition-all duration-300"></span>
-            </Link>
-            <Link
-              href="/products?category=clothing"
-              className="relative text-sm font-medium text-slate-300 hover:text-white transition-colors group"
-            >
-              Fashion
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-cyan-500 to-blue-600 group-hover:w-full transition-all duration-300"></span>
-            </Link>
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center gap-3">
-            {/* Account Dropdown */}
-            <div className="relative">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setIsAccountDropdownOpen(!isAccountDropdownOpen)}
-                className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-700"
-                aria-label="Account Menu"
-              >
-                <UserCircleIcon className="h-5 w-5 text-cyan-400" />
-                {user && (
-                  <span className="hidden sm:block text-sm font-medium text-white">
-                    Account
-                  </span>
-                )}
-              </motion.button>
-
-              <AnimatePresence>
-                {isAccountDropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    className="absolute right-0 mt-2 w-56 bg-slate-800/95 backdrop-blur-xl rounded-xl shadow-xl border border-slate-700 overflow-hidden"
-                  >
-                    {user ? (
-                      <div className="p-2">
-                        <div className="px-4 py-3 border-b border-slate-700">
-                          <p className="text-xs text-slate-400">Signed in as</p>
-                          <p className="text-sm font-semibold text-white truncate">
-                            {user.email}
-                          </p>
-                        </div>
-                        <Link
-                          href="/auth/profile"
-                          className="flex items-center gap-2 px-4 py-3 text-sm text-white hover:bg-cyan-500/10 rounded-lg transition-colors mt-2"
-                          onClick={() => setIsAccountDropdownOpen(false)}
-                        >
-                          <UserCircleIcon className="h-4 w-4" />
-                          Profile
-                        </Link>
-                        <Link
-                          href="/auth/orders"
-                          className="flex items-center gap-2 px-4 py-3 text-sm text-white hover:bg-cyan-500/10 rounded-lg transition-colors"
-                          onClick={() => setIsAccountDropdownOpen(false)}
-                        >
-                          📦 My Orders
-                        </Link>
-                        <button
-                          onClick={handleLogout}
-                          className="w-full text-left flex items-center gap-2 px-4 py-3 text-sm text-red-400 hover:bg-red-500/10 rounded-lg transition-colors mt-2"
-                        >
-                          🚪 Logout
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="p-2">
-                        <Link
-                          href="/auth/login"
-                          className="block px-4 py-3 text-sm text-white hover:bg-cyan-500/10 rounded-lg transition-colors"
-                          onClick={() => setIsAccountDropdownOpen(false)}
-                        >
-                          Login
-                        </Link>
-                        <Link
-                          href="/auth/register"
-                          className="block px-4 py-3 text-sm text-white hover:bg-cyan-500/10 rounded-lg transition-colors"
-                          onClick={() => setIsAccountDropdownOpen(false)}
-                        >
-                          Register
-                        </Link>
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Cart Button */}
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setIsCartOpen(!isCartOpen)}
-              className="relative px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 rounded-lg shadow-lg shadow-cyan-500/30 transition-all"
-            >
-              <CartIcon />
-            </motion.button>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-white"
-            >
-              {mobileMenuOpen ? (
-                <XMarkIcon className="h-6 w-6" />
-              ) : (
-                <Bars3Icon className="h-6 w-6" />
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            className="-mr-2 flex size-11 items-center justify-center lg:hidden"
+          >
+            {menuOpen ? <XMarkIcon className="size-7" /> : <Bars3Icon className="size-7" />}
+          </button>
         </div>
+      </div>
 
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="md:hidden border-t border-slate-700 py-4"
-            >
+      {menuOpen && (
+        <div className="wrap border-t border-base-300 pb-5 pt-4 lg:hidden">
+          {searchForm('mb-3')}
+          <nav aria-label="Departments">
+            {shopLinks.map(({ href, label }) => (
               <Link
-                href="/products"
-                className="block px-4 py-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
-                onClick={() => setMobileMenuOpen(false)}
+                key={href}
+                href={href}
+                onClick={() => setMenuOpen(false)}
+                className="block border-b border-base-300 py-3 text-lg font-medium"
               >
-                Products
+                <span className="sentence">{label}</span>
               </Link>
-              <Link
-                href="/products?category=electronics"
-                className="block px-4 py-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Electronics
-              </Link>
-              <Link
-                href="/products?category=clothing"
-                className="block px-4 py-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Fashion
-              </Link>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
+            ))}
+          </nav>
+        </div>
+      )}
 
-      {/* Cart Modal */}
-      <AnimatePresence>
-        {isCartOpen && <CartModal onClose={() => setIsCartOpen(false)} />}
-      </AnimatePresence>
+      {isCartOpen && <CartModal onClose={() => setIsCartOpen(false)} />}
     </header>
   );
 }

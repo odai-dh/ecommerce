@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import ProductDetails from '../../../components/product/ProductDetails';
 import LoadingSkeleton from '../../../components/ui/LoadingSkeleton';
 import { getProductById } from '@/lib/services/api';
@@ -6,7 +7,7 @@ import { Metadata } from 'next';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const resolvedParams = await params; // Resolve the params promise
-  const product = await getProductById(resolvedParams.id);
+  const product = await getProductById(resolvedParams.id).catch(() => null);
 
   if (!product) {
     return {
@@ -43,7 +44,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const resolvedParams = await params; // Resolve the params promise
   const { id } = resolvedParams;
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div className="wrap py-10 sm:py-14">
       <Suspense fallback={<LoadingSkeleton />}>
         <ProductContent id={id} />
       </Suspense>
@@ -55,7 +56,15 @@ async function ProductContent({ id }: { id: string }) {
   try {
     const product = await getProductById(id);
     return <ProductDetails product={product} />;
-  } catch (error) {
-    return <div className="text-red-500">Product not found</div>;
+  } catch {
+    return (
+      <div>
+        <h1 className="display mb-4 text-5xl">Product not found</h1>
+        <p className="mb-6 text-lg">It may have been taken off the shelf.</p>
+        <Link href="/products" className="btn btn-primary">
+          See all products
+        </Link>
+      </div>
+    );
   }
 }

@@ -49,18 +49,18 @@ export default function EditProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen">
+      <div className="flex justify-center py-20">
         <span className="loading loading-spinner loading-lg"></span>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-      <div className="card bg-base-100 shadow-xl">
-        <div className="card-body">
-          <h1 className="text-2xl font-bold mb-4">Edit Profile</h1>
-          {error && <p className="text-red-500 text-center mb-4">{error}</p>}
+    <div className="max-w-2xl">
+      <div>
+        <div>
+          <h1 className="display text-5xl mb-8">Edit profile</h1>
+          {error && <p className="text-error mb-4">{error}</p>}
           <form onSubmit={handleSubmit}>
             <div className="form-control mb-4">
               <label className="label">

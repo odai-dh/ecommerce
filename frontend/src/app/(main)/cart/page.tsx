@@ -3,10 +3,10 @@ import CartContents from '../../components/cart/CartContents';
 
 export const metadata: Metadata = {
   title: 'Your Shopping Cart - Sellby Store',
-  description: "Review the items in your shopping cart and proceed to checkout. Don’t miss out on your favorite products!",
+  description: "Review the items in your shopping cart and proceed to checkout.",
   openGraph: {
     title: "Your Shopping Cart - Sellby Store",
-    description: "Review the items in your shopping cart and proceed to checkout. Don’t miss out on your favorite products!",
+    description: "Review the items in your shopping cart and proceed to checkout.",
     url: 'https://sellby.netlify.app/cart',
     siteName: 'Sellby Store',
     images: [
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Your Shopping Cart - Sellby Store',
-    description: "Review the items in your shopping cart and proceed to checkout. Don’t miss out on your favorite products!",
+    description: "Review the items in your shopping cart and proceed to checkout.",
     images: ['https://sellby.netlify.app/seo/cart.png'],
   },
 };
@@ -31,8 +31,8 @@ export const metadata: Metadata = {
 // Make sure this is the default export
 export default function CartPage() {
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold mb-8">Your Shopping Cart</h1>
+    <div className="wrap py-10 sm:py-14">
+      <h1 className="display text-5xl sm:text-6xl mb-8">Your cart</h1>
       <CartContents />
     </div>
   );

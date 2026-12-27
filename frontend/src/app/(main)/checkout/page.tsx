@@ -14,27 +14,27 @@ export default function CheckoutPage() {
 
   if (cartItems.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-bold mb-4">Your cart is empty</h1>
-        <Link href="/products" className="text-primary hover:underline">
-          Continue Shopping
+      <div className="wrap py-10 sm:py-14">
+        <h1 className="display text-5xl sm:text-6xl mb-8">Your cart is empty</h1>
+        <Link href="/products" className="btn btn-primary">
+          Browse products
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold mb-8">Checkout</h1>
+    <div className="wrap py-10 sm:py-14">
+      <h1 className="display text-5xl sm:text-6xl mb-8">Checkout</h1>
       
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="lg:col-span-1">
+      <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-10 lg:gap-16">
+        <div>
           <Elements stripe={stripePromise}>
             <CheckoutForm total={getCartTotal()} />
           </Elements>
         </div>
         
-        <div className="lg:col-span-1">
+        <div>
           <OrderSummary />
         </div>
       </div>

@@ -27,7 +27,7 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen">
+      <div className="flex justify-center py-20">
         <span className="loading loading-spinner loading-lg"></span>
       </div>
     );
@@ -35,10 +35,10 @@ export default function ProfilePage() {
 
   if (!user) return null;
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-    <div className="card bg-base-100 shadow-xl">
-      <div className="card-body">
-        <h1 className="text-2xl font-bold mb-4">Profile</h1>
+    <div className="max-w-2xl">
+    <div>
+      <div>
+        <h1 className="display text-5xl mb-8">Profile</h1>
         <div className="mb-4">
           <p className="text-lg">
             <span className="font-bold">Name:</span> {user.name || 'N/A'}
@@ -50,21 +50,21 @@ export default function ProfilePage() {
         <div className="flex gap-4">
           <button
             onClick={handleLogout}
-            className="btn btn-error text-white"
+            className="btn btn-outline"
           >
-            Logout
+            Log out
           </button>
           <button
             onClick={() => router.push('/auth/profile/edit')}
             className="btn btn-primary"
           >
-            Edit Profile
+            Edit profile
           </button>
           <button
               onClick={() => router.push('/auth/product')}
               className="btn btn-secondary"
             >
-              Go to Products
+              Manage products
             </button>
         </div>
       </div>

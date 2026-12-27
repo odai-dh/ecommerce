@@ -129,82 +129,87 @@ export default function CheckoutForm({ total }: { total: number }) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="bg-white p-6 rounded-lg shadow">
+    <form onSubmit={handleSubmit(onSubmit)} className="border-t-4 border-ink pt-6">
       <div className="space-y-4">
         {/* Name Input */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="checkout-name" className="block font-medium mb-1.5">
             Full Name
           </label>
           <input
+            id="checkout-name"
             {...register('name')}
-            className="w-full px-3 py-2 border bg-white text-black rounded-md"
+            className="input h-12 w-full text-base"
             disabled={loading}
           />
           {errors.name && (
-            <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+            <p className="text-error text-sm mt-1">{errors.name.message}</p>
           )}
         </div>
 
         {/* Email Input */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="checkout-email" className="block font-medium mb-1.5">
             Email
           </label>
           <input
             type="email"
+            id="checkout-email"
             {...register('email')}
-            className="w-full px-3 py-2 border bg-white text-black rounded-md"
+            className="input h-12 w-full text-base"
             disabled={loading}
           />
           {errors.email && (
-            <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+            <p className="text-error text-sm mt-1">{errors.email.message}</p>
           )}
         </div>
 
         {/* Address Input */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="checkout-address" className="block font-medium mb-1.5">
             Address
           </label>
           <input
+            id="checkout-address"
             {...register('address')}
-            className="w-full px-3 py-2 border bg-white text-black rounded-md"
+            className="input h-12 w-full text-base"
             disabled={loading}
           />
           {errors.address && (
-            <p className="text-red-500 text-sm mt-1">{errors.address.message}</p>
+            <p className="text-error text-sm mt-1">{errors.address.message}</p>
           )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* City Input */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="checkout-city" className="block font-medium mb-1.5">
               City
             </label>
             <input
-              {...register('city')}
-              className="w-full px-3 py-2 border bg-white text-black rounded-md"
+              id="checkout-city"
+            {...register('city')}
+              className="input h-12 w-full text-base"
               disabled={loading}
             />
             {errors.city && (
-              <p className="text-red-500 text-sm mt-1">{errors.city.message}</p>
+              <p className="text-error text-sm mt-1">{errors.city.message}</p>
             )}
           </div>
 
           {/* Postal Code Input */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="checkout-postalCode" className="block font-medium mb-1.5">
               Postal Code
             </label>
             <input
-              {...register('postalCode')}
-              className="w-full px-3 py-2 border bg-white text-black rounded-md"
+              id="checkout-postalCode"
+            {...register('postalCode')}
+              className="input h-12 w-full text-base"
               disabled={loading}
             />
             {errors.postalCode && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-error text-sm mt-1">
                 {errors.postalCode.message}
               </p>
             )}
@@ -213,37 +218,38 @@ export default function CheckoutForm({ total }: { total: number }) {
 
         {/* Country Input */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="checkout-country" className="block font-medium mb-1.5">
             Country
           </label>
           <input
+            id="checkout-country"
             {...register('country')}
-            className="w-full px-3 py-2 border bg-white text-black rounded-md"
+            className="input h-12 w-full text-base"
             disabled={loading}
           />
           {errors.country && (
-            <p className="text-red-500 text-sm mt-1">{errors.country.message}</p>
+            <p className="text-error text-sm mt-1">{errors.country.message}</p>
           )}
         </div>
 
         {/* Stripe Card Element */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block font-medium mb-1.5">
             Card Details
           </label>
-          <div className="p-2 border rounded-md">
+          <div className="border border-ink/20 px-3 py-3.5">
             <CardElement
               options={{
                 style: {
                   base: {
                     fontSize: '16px',
-                    color: '#424770',
+                    color: '#14161a',
                     '::placeholder': {
-                      color: '#aab7c4',
+                      color: '#5b616b',
                     },
                   },
                   invalid: {
-                    color: '#9e2146',
+                    color: '#c4231a',
                   },
                 },
               }}
@@ -252,24 +258,24 @@ export default function CheckoutForm({ total }: { total: number }) {
         </div>
 
         {/* Error Message */}
-        {error && <p className="text-red-500 text-sm">{error}</p>}
+        {error && <p className="text-error text-sm">{error}</p>}
 
         {/* Submit Button */}
         <button
           type="submit"
           disabled={!stripe || loading}
-          className="w-full bg-primary text-white border py-3 rounded-md hover:bg-primary-dark transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+          className="btn btn-primary btn-lg w-full"
         >
           {loading ? 'Processing...' : `Pay $${total.toFixed(2)}`}
         </button>
 
-        <p className="text-sm text-gray-500 text-center">
+        <p className="text-sm text-muted">
           Test using Stripe&apos;s demo card: 4242 4242 4242 4242
         </p>
 
-        <p className="text-sm text-gray-500 text-center">
+        <p className="text-sm text-muted">
           By clicking &quot;Pay&quot;, you agree to our{' '}
-          <Link href="/terms" className="text-primary link link-neutral">
+          <Link href="/terms" className="underline underline-offset-4">
             Terms of Service
           </Link>
         </p>

@@ -1,46 +1,41 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ReactNode } from 'react';
-import { useUser } from '../../context/UserContext'; 
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const { setUser } = useUser();
+const TABS = [
+  { href: '/auth/profile', label: 'Profile' },
+  { href: '/auth/orders', label: 'Orders' },
+  { href: '/auth/product', label: 'Manage products' },
+];
 
-  const handleLogout = () => {
-    localStorage.removeItem('token'); 
-    setUser(null); 
-    router.push('/auth/login'); 
-  };
+export default function AccountLayout({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const signingIn = pathname === '/auth/login' || pathname === '/auth/register';
 
   return (
-    <div className="min-h-screen bg-base-200">
-      {/* Navigation Bar */}
-      <nav className="bg-base-100 shadow p-4">
-        <div className="container mx-auto flex flex-wrap justify-between items-center">
-          <h1 className="text-lg sm:text-xl font-bold">Admin Dashboard</h1>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => router.push('/auth/product')}
-              className="btn btn-sm btn-primary"
-              aria-label="Go to Products"
-            >
-              Products
-            </button>
-            <button
-              onClick={handleLogout}
-              className="btn btn-sm text-white btn-error"
-              aria-label="Logout"
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      {/* Main Content */}
-      <main className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">{children}</main>
+    <div className="wrap min-h-[70vh] py-10 sm:py-14">
+      {!signingIn && (
+        <nav aria-label="Account" className="mb-10 flex flex-wrap gap-2">
+          {TABS.map(({ href, label }) => {
+            const active = pathname.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={`flex h-11 items-center border border-ink px-4 font-medium ${
+                  active ? 'bg-ink text-white' : 'hover:bg-label'
+                }`}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+      {children}
     </div>
   );
 }

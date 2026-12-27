@@ -11,8 +11,8 @@ export default function NewProductPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold mb-6">Add New Product</h1>
+    <div className="max-w-2xl">
+      <h1 className="display text-5xl mb-8">Add product</h1>
       <ProductForm onSuccess={handleSuccess} />
     </div>
   );

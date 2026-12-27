@@ -7,35 +7,29 @@ export default function OrderSummary() {
   const { cartItems, getCartTotal } = useCart();
 
   return (
-    <div className="bg-white text-black p-6 rounded-lg shadow">
-      <h2 className="text-xl font-bold mb-4">Order Summary</h2>
-      
-      <div className="space-y-4">
+    <section aria-labelledby="order-heading" className="bg-tile p-6">
+      <h2 id="order-heading" className="display text-3xl">
+        Your order
+      </h2>
+      <ul className="mt-4 divide-y divide-base-300">
         {cartItems.map((item) => (
-          <div key={item.id} className="flex items-center gap-4">
-            <Image
-              src={item.image}
-              alt={item.name}
-              width={64}
-              height={64}
-              className="w-16 h-16 object-cover rounded"
-            />
-            <div>
-              <h3 className="font-medium">{item.name}</h3>
-              <p className="text-gray-500">
+          <li key={item.id} className="flex items-center gap-4 py-4">
+            <span className="relative size-16 shrink-0">
+              <Image src={item.image} alt="" fill sizes="64px" className="product-photo" />
+            </span>
+            <div className="flex-1">
+              <h3 className="font-semibold leading-snug">{item.name}</h3>
+              <p className="text-sm tabular-nums text-muted">
                 {item.quantity} × ${item.price.toFixed(2)}
               </p>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
-
-      <div className="mt-6 pt-4 border-t">
-        <div className="flex justify-between font-bold text-lg">
-          <span>Total</span>
-          <span>${getCartTotal().toFixed(2)}</span>
-        </div>
-      </div>
-    </div>
+      </ul>
+      <p className="flex items-baseline justify-between border-t border-ink pt-4 font-semibold">
+        <span>Total</span>
+        <span className="text-2xl tabular-nums">${getCartTotal().toFixed(2)}</span>
+      </p>
+    </section>
   );
 }

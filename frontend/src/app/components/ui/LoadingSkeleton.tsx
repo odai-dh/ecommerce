@@ -1,28 +1,13 @@
 export default function LoadingSkeleton() {
-    return (
-        <div className="space-y-6">
-        {/* Title Skeleton */}
-        <div className="h-8 bg-base-300 rounded w-1/3 mx-auto"></div>
-  
-        {/* Product Card Skeletons */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[...Array(6)].map((_, i) => (
-            <div
-              key={i}
-              className="card bg-base-200 shadow-md animate-pulse rounded-lg"
-            >
-              {/* Image Skeleton */}
-              <div className="h-48 bg-base-300 rounded-t-lg"></div>
-  
-              {/* Card Body Skeleton */}
-              <div className="card-body space-y-4">
-                <div className="h-6 bg-base-300 rounded w-3/4"></div>
-                <div className="h-4 bg-base-300 rounded w-1/2"></div>
-                <div className="h-4 bg-base-300 rounded w-1/4"></div>
-              </div>
-            </div>
-          ))}
-        </div>
+  return (
+    <div role="status" className="grid animate-pulse grid-cols-1 gap-8 lg:grid-cols-[3fr_2fr] lg:gap-14">
+      <span className="sr-only">Loading</span>
+      <div className="aspect-square border-b-4 border-base-300 bg-tile lg:aspect-auto lg:h-[min(760px,78vh)]" />
+      <div className="space-y-6 lg:py-4">
+        <div className="h-14 w-3/4 bg-tile" />
+        <div className="h-5 w-full bg-tile" />
+        <div className="h-20 w-48 bg-base-300" />
       </div>
-    );
-  }
+    </div>
+  );
+}

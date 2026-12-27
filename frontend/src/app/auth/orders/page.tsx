@@ -88,51 +88,51 @@ export default function OrdersPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
+      <div className="flex justify-center py-20">
         <span className="loading loading-spinner loading-lg"></span>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div className="max-w-5xl">
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">My Orders</h1>
+        <h1 className="display text-5xl">Orders</h1>
         <Link href="/products" className="btn btn-primary">
-          Continue Shopping
+          Keep shopping
         </Link>
       </div>
 
       {orders.length === 0 ? (
-        <div className="text-center py-16">
-          <p className="text-xl text-gray-400 mb-4">You haven&apos;t placed any orders yet</p>
+        <div className="py-4">
+          <p className="text-xl text-muted mb-4">You haven&apos;t placed any orders yet</p>
           <Link href="/products" className="btn btn-primary">
-            Start Shopping
+            Browse products
           </Link>
         </div>
       ) : (
         <div className="space-y-6">
           {orders.map((order) => (
-            <div key={order._id} className="card bg-base-200 shadow-xl">
-              <div className="card-body">
+            <div key={order._id} className="border-t-4 border-ink pt-2">
+              <div className="py-4">
                 {/* Order Header */}
                 <div className="flex flex-wrap justify-between items-start gap-4 mb-4">
                   <div>
-                    <p className="text-sm text-gray-400">Order ID</p>
+                    <p className="text-sm text-muted">Order ID</p>
                     <p className="font-mono text-sm">{order._id}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">Date</p>
+                    <p className="text-sm text-muted">Date</p>
                     <p className="font-semibold">{formatDate(order.createdAt)}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">Total</p>
+                    <p className="text-sm text-muted">Total</p>
                     <p className="font-bold text-lg">${order.totalPrice.toFixed(2)}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400 mb-1">Status</p>
+                    <p className="text-sm text-muted mb-1">Status</p>
                     <span className={`badge ${getStatusColor(order.status)}`}>
-                      {order.status.toUpperCase()}
+                      <span className="sentence">{order.status}</span>
                     </span>
                   </div>
                 </div>
@@ -144,18 +144,18 @@ export default function OrdersPage() {
                   {order.items.map((item, index) => (
                     <div
                       key={index}
-                      className="flex items-center gap-4 p-2 bg-base-300 rounded"
+                      className="flex items-center gap-4 p-2 bg-tile"
                     >
                       <Image
                         src={item.image}
                         alt={item.name}
                         width={64}
                         height={64}
-                        className="w-16 h-16 object-cover rounded"
+                        className="w-16 h-16 product-photo"
                       />
                       <div className="flex-1">
                         <p className="font-semibold">{item.name}</p>
-                        <p className="text-sm text-gray-400">
+                        <p className="text-sm text-muted">
                           Quantity: {item.quantity}
                         </p>
                       </div>
@@ -167,7 +167,7 @@ export default function OrdersPage() {
                 {/* Shipping Address */}
                 <div className="divider"></div>
                 <h3 className="font-semibold mb-2">Shipping Address</h3>
-                <div className="bg-base-300 p-4 rounded">
+                <div className="bg-tile p-4">
                   <p className="font-semibold">{order.shippingAddress.name}</p>
                   <p className="text-sm">{order.shippingAddress.email}</p>
                   <p className="text-sm">{order.shippingAddress.address}</p>
