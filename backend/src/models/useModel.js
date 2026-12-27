@@ -17,6 +17,12 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  // Never set from a request. Use `npm run make-admin -- <email>`.
+  role: {
+    type: String,
+    enum: ['customer', 'admin'],
+    default: 'customer',
+  },
 }, { timestamps: true });
 
 const User = mongoose.model('User', userSchema);

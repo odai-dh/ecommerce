@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 
 // Define TypeScript interfaces
 interface CartItem {
@@ -21,6 +21,8 @@ interface CartContextType {
   itemCount: number;
 }
 
+const STORAGE_KEY = 'sellby-cart';
+
 // Create context with default values
 const CartContext = createContext<CartContextType>({
   cartItems: [],
@@ -34,6 +36,23 @@ const CartContext = createContext<CartContextType>({
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [restored, setRestored] = useState(false);
+
+  // Keep the cart between visits. It is read after the first render,
+  // because the server has no localStorage.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+      if (Array.isArray(saved)) setCartItems(saved);
+    } catch {
+      // Unreadable cart: start with an empty one
+    }
+    setRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (restored) localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
+  }, [cartItems, restored]);
 
   const addToCart = (item: CartItem) => {
     setCartItems((prevItems) => {
