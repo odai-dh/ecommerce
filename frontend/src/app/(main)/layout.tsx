@@ -1,11 +1,11 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Welcome to Sellby Store - Your Favorite Online Shop',
-  description: 'Discover the best deals on electronics, fashion, and more at Sellby Store. Shop now and enjoy fast shipping and great prices!',
+  title: 'Sellby Store',
+  description: 'Electronics, clothing and personal care at Sellby.',
   openGraph: {
-    title: 'Welcome to Sellby Store - Your Favorite Online Shop',
-    description: 'Discover the best deals on electronics, fashion, and more at Sellby Store. Shop now and enjoy fast shipping and great prices!',
+    title: 'Sellby Store',
+    description: 'Electronics, clothing and personal care at Sellby.',
     url: 'https://sellby.netlify.app',
     siteName: 'Sellby Store',
     images: [
@@ -21,8 +21,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Welcome to Sellby Store - Your Favorite Online Shop',
-    description: 'Discover the best deals on electronics, fashion, and more at Sellby Store. Shop now and enjoy fast shipping and great prices!',
+    title: 'Sellby Store',
+    description: 'Electronics, clothing and personal care at Sellby.',
     images: ['https://sellby.netlify.app/seo/homepage.png'],
   },
 };

@@ -33,15 +33,15 @@ export default function EditProductPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen">
+      <div className="flex justify-center py-20">
         <span className="loading loading-spinner loading-lg"></span>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold mb-6">Edit Product</h1>
+    <div className="max-w-2xl">
+      <h1 className="display text-5xl mb-8">Edit product</h1>
       {product && <ProductForm product={product} onSuccess={handleSuccess} />}
     </div>
   );

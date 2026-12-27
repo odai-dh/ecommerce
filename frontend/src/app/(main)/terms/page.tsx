@@ -8,37 +8,35 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
     return (
-        <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-            <div className="card bg-base-100 shadow-xl p-6">
-                <h1 className="text-4xl font-bold text-center mb-6">Terms of Service</h1>
-                <p className="mb-4 text-lg">
+        <div className="wrap py-10 sm:py-14">
+            <div className="max-w-[68ch]">
+                <h1 className="display text-5xl sm:text-7xl mb-8">Terms of Service</h1>
+                <p className="text-lg leading-relaxed">
                     Welcome to <span className="font-bold">Sellby Store</span>! By using our website, you agree to the following terms and conditions.
                 </p>
-                <div className="divider"></div>
-                <h2 className="text-2xl font-semibold mt-6 mb-4">1. General Terms</h2>
-                <p className="mb-4 text-base">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla facilisi. Suspendisse potenti.
+                <h2 className="text-xl font-bold mt-10 mb-3">General Terms</h2>
+                <p className="leading-relaxed">
+                    Sellby is a demo shop. The products are examples, checkout uses a Stripe test card, and orders are not shipped.
                 </p>
-                <h2 className="text-2xl font-semibold mt-6 mb-4">2. Privacy Policy</h2>
-                <p className="mb-4 text-base">
+                <h2 className="text-xl font-bold mt-10 mb-3">Privacy Policy</h2>
+                <p className="leading-relaxed">
                     We value your privacy. Please review our{' '}
-                    <a href="/terms/privacy" className="text-primary link link-hover">
+                    <a href="/terms/privacy" className="underline underline-offset-4">
                         Privacy Policy
                     </a>{' '}
                     for more details.
                 </p>
-                <h2 className="text-2xl font-semibold mt-6 mb-4">3. Payment and Refunds</h2>
-                <p className="mb-4 text-base">
+                <h2 className="text-xl font-bold mt-10 mb-3">Payment and Refunds</h2>
+                <p className="leading-relaxed">
                     All payments are processed securely. Refunds are subject to our refund policy.
                 </p>
-                <h2 className="text-2xl font-semibold mt-6 mb-4">4. Changes to Terms</h2>
-                <p className="mb-4 text-base">
+                <h2 className="text-xl font-bold mt-10 mb-3">Changes to Terms</h2>
+                <p className="leading-relaxed">
                     We reserve the right to update these terms at any time. Please check this page periodically for updates.
                 </p>
-                <div className="divider"></div>
-                <p className="mt-6 text-center text-base">
+                <p className="mt-10 leading-relaxed">
                     If you have any questions about these terms, please contact us at{' '}
-                    <a href="mailto:support@sellby.com" className="text-primary link link-hover">
+                    <a href="mailto:support@sellby.com" className="underline underline-offset-4">
                         support@sellby.com
                     </a>.
                 </p>

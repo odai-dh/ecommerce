@@ -1,104 +1,105 @@
-"use client";
+'use client';
 
+import { useEffect, useRef } from 'react';
 import { useCart } from '@/context/CartContext';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import Image from 'next/image';
+
 export default function CartModal({ onClose }: { onClose: () => void }) {
   const { cartItems, removeFromCart, getCartTotal } = useCart();
+  const dialog = useRef<HTMLDialogElement>(null);
 
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
+  // A native modal dialog brings focus trapping and Escape with it
+  useEffect(() => {
+    const el = dialog.current;
+    if (el && !el.open) el.showModal();
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = '';
+    };
+  }, []);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-end "
-      onClick={handleBackdropClick} 
+    <dialog
+      ref={dialog}
+      aria-labelledby="cart-heading"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="m-0 ml-auto h-dvh max-h-none w-full max-w-md bg-white text-ink backdrop:bg-ink/50"
     >
-      <div className="w-full sm:w-96 bg-white shadow-lg rounded-lg p-6 absolute top-16 right-0 sm:right-4 border">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg text-black font-bold">Shopping Cart</h2>
+      <div className="flex h-full flex-col p-6">
+        <div className="flex items-center justify-between border-b-4 border-ink pb-4">
+          <h2 id="cart-heading" className="display text-4xl">
+            Cart
+          </h2>
           <button
+            type="button"
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 transition-colors"
+            aria-label="Close cart"
+            className="-mr-2 flex size-11 items-center justify-center hover:bg-tile"
           >
-            <XMarkIcon className="h-6 w-6" />
+            <XMarkIcon className="size-6" />
           </button>
         </div>
 
         {cartItems.length === 0 ? (
-          <p className="text-black">Your cart is empty</p>
+          <div className="py-8">
+            <p className="mb-5 text-lg">Your cart is empty.</p>
+            <Link href="/products" onClick={onClose} className="btn btn-primary">
+              Browse products
+            </Link>
+          </div>
         ) : (
           <>
-            <div className="space-y-4 max-h-96 overflow-y-auto pr-2 text-black">
+            <ul className="flex-1 divide-y divide-base-300 overflow-y-auto">
               {cartItems.map((item) => (
-                <div key={item.id} className="flex items-start justify-between gap-4 group">
-                  {/* Product Image and Info */}
-                  <div className="flex items-start gap-3 flex-1 min-w-0">
-                    <div className="flex-shrink-0">
-                      <Image
-                        src={item.image}
-                        alt={item.name}
-                        width={64}
-                        height={64}
-                        className="h-12 w-12 object-cover rounded"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-medium truncate">{item.name}</h3>
-                      <p className="text-black text-sm">
-                        {item.quantity} × ${item.price.toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Price and Remove Button */}
-                  <div className="flex flex-col items-end gap-1">
-                    <p className="font-medium text-sm">
-                      ${(item.quantity * item.price).toFixed(2)}
+                <li key={item.id} className="flex items-center gap-4 py-4">
+                  <span className="relative size-20 shrink-0 bg-tile">
+                    <Image src={item.image} alt="" fill sizes="80px" className="product-photo p-2" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold leading-snug">{item.name}</h3>
+                    <p className="text-sm tabular-nums text-muted">
+                      {item.quantity} × ${item.price.toFixed(2)}
                     </p>
                     <button
+                      type="button"
                       onClick={() => removeFromCart(item.id)}
-                      className="text-red-500 hover:text-red-700 text-sm transition-colors"
+                      aria-label={`Remove ${item.name}`}
+                      className="mt-1 text-sm underline underline-offset-4"
                     >
                       Remove
                     </button>
                   </div>
-                </div>
+                  <p className="font-semibold tabular-nums">
+                    ${(item.quantity * item.price).toFixed(2)}
+                  </p>
+                </li>
               ))}
-            </div>
+            </ul>
 
-            {/* Summary Section */}
-            <div className="mt-6 pt-4 border-t text-black">
-              <div className="flex justify-between items-center mb-4">
-                <span className="font-medium">Subtotal:</span>
-                <span className="font-medium">${getCartTotal().toFixed(2)}</span>
-              </div>
-
-              <div className="space-y-2 text-black">
-                <Link
-                  href="/cart"
-                  onClick={onClose}
-                  className="block w-full bg-primary text-white py-2 text-center rounded-md hover:bg-primary-dark transition-colors text-sm"
-                >
-                  View Full Cart
-                </Link>
-
-                <Link
-                  href="/checkout"
-                  onClick={onClose}
-                  className="block w-full border border-primary text-primary py-2 text-center rounded-md hover:bg-primary/10 transition-colors text-sm"
-                >
-                  Checkout
-                </Link>
-              </div>
+            <div className="border-t border-ink pt-5">
+              <p className="mb-5 flex items-baseline justify-between text-lg font-semibold">
+                <span>Subtotal</span>
+                <span className="tabular-nums">${getCartTotal().toFixed(2)}</span>
+              </p>
+              <Link href="/checkout" onClick={onClose} className="btn btn-primary btn-lg w-full">
+                Check out
+              </Link>
+              <Link
+                href="/cart"
+                onClick={onClose}
+                className="mt-2 block py-3 text-center font-medium underline underline-offset-4"
+              >
+                View cart
+              </Link>
             </div>
           </>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -67,11 +67,11 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex justify-center items-center h-screen bg-base-200">
-      <div className="card w-96 bg-base-100 shadow-xl">
-        <div className="card-body">
-          <h1 className="text-2xl font-bold text-center mb-4">Register</h1>
-          {error && <p className="text-red-500 text-center mb-4">{error}</p>}
+    <div className="flex justify-center">
+      <div className="w-full max-w-md">
+        <div>
+          <h1 className="display text-5xl mb-8">Create account</h1>
+          {error && <p className="text-error mb-4">{error}</p>}
           <form onSubmit={handleSubmit}>
             <div className="form-control mb-4">
               <label className="label">
@@ -114,22 +114,22 @@ export default function RegisterPage() {
             </div>
             <button
               type="submit"
-              className="btn btn-primary w-full"
+              className="btn btn-primary btn-lg mt-2 w-full"
               disabled={loading}
             >
               {loading ? (
                 <>
                   <span className="loading loading-spinner"></span>
-                  Registering...
+                  Creating account…
                 </>
               ) : (
-                'Register'
+                'Create account'
               )}
             </button>
-            <p className="text-sm text-center mt-4">
+            <p className="mt-5">
               Already have an account?{' '}
-              <a href="/auth/login" className="link link-primary">
-                Login here
+              <a href="/auth/login" className="underline underline-offset-4">
+                Log in
               </a>
             </p>
           </form>

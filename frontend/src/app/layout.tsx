@@ -1,22 +1,27 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Archivo } from 'next/font/google';
 import Script from 'next/script';
 import { CartProvider } from '../context/CartContext';
 import { UserProvider } from "../context/UserContext"; 
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
+import { ToastContainer } from 'react-toastify';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const archivo = Archivo({
+  subsets: ['latin'],
+  axes: ['wdth'],
+  variable: '--font-archivo',
+});
 
 export const metadata: Metadata = {
   title: 'Sellby Store',
-  description: 'Your favorite online store',
+  description: 'Electronics, clothing and personal care at Sellby.',
   keywords: ['ecommerce', 'online store', 'buy online', 'shopping'],
   authors: [{ name: 'Odai Dahi', url: 'https://www.linkedin.com/in/odai-dahi/' }],
   openGraph: {
     title: 'Sellby Store',
-    description: 'Your favorite online store',
+    description: 'Electronics, clothing and personal care at Sellby.',
     url: 'https://sellby.netlify.app',
     siteName: 'Sellby Store',
     images: [
@@ -33,7 +38,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Sellby Store',
-    description: 'Your favorite online store',
+    description: 'Electronics, clothing and personal care at Sellby.',
     images: ['https://sellby.netlify.app/seo/seo.png'],
     creator: '@OdaiDahi',
   },
@@ -51,8 +56,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="dark" className='scroll-smooth'>
-      <body className={inter.className}>
+    <html lang="en" data-theme="sellby" className={archivo.variable}>
+      <body className="font-sans">
         {/* Google Analytics Script */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-BKCE610M2"
@@ -73,6 +78,7 @@ export default function RootLayout({
               <main className="flex-1">{children}</main>
               <Footer />
             </div>
+            <ToastContainer position="bottom-right" autoClose={4000} hideProgressBar />
           </UserProvider>
         </CartProvider>
       </body>

@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { Product, createProduct, updateProduct } from '@/lib/services/api';
+import { CATEGORIES } from '@/lib/categories';
 import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 
 interface ProductFormProps {
   product?: Product;
@@ -73,8 +73,8 @@ export default function ProductForm({ product, onSuccess }: ProductFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {errors.form && <p className="text-red-500 text-center">{errors.form}</p>}
-      {successMessage && <p className="text-green-500">{successMessage}</p>}
+      {errors.form && <p className="text-error text-center">{errors.form}</p>}
+      {successMessage && <p className="font-semibold">{successMessage}</p>}
 
       {/* Name Field */}
       <div className="form-control">
@@ -89,7 +89,7 @@ export default function ProductForm({ product, onSuccess }: ProductFormProps) {
           required
           className="input input-bordered w-full"
         />
-        {errors.name && <p className="text-red-500 text-sm">{errors.name}</p>}
+        {errors.name && <p className="text-error text-sm">{errors.name}</p>}
       </div>
 
       {/* Price Field */}
@@ -105,7 +105,7 @@ export default function ProductForm({ product, onSuccess }: ProductFormProps) {
           required
           className="input input-bordered w-full"
         />
-        {errors.price && <p className="text-red-500 text-sm">{errors.price}</p>}
+        {errors.price && <p className="text-error text-sm">{errors.price}</p>}
       </div>
 
       {/* Description Field */}
@@ -120,7 +120,7 @@ export default function ProductForm({ product, onSuccess }: ProductFormProps) {
           required
           className="textarea textarea-bordered w-full"
         />
-        {errors.description && <p className="text-red-500 text-sm">{errors.description}</p>}
+        {errors.description && <p className="text-error text-sm">{errors.description}</p>}
       </div>
 
       {/* Image Field */}
@@ -149,12 +149,13 @@ export default function ProductForm({ product, onSuccess }: ProductFormProps) {
           className="select select-bordered w-full"
         >
           <option value="" disabled>Select a category</option>
-          <option value="electronics">Electronics</option>
-          <option value="fashion">Fashion</option>
-          <option value="home">Home</option>
-          <option value="books">Books</option>
+          {[...new Set([...CATEGORIES, formData.category || CATEGORIES[0]])].map((name) => (
+            <option key={name} value={name}>
+              {name.charAt(0).toUpperCase() + name.slice(1)}
+            </option>
+          ))}
         </select>
-        {errors.category && <p className="text-red-500 text-sm">{errors.category}</p>}
+        {errors.category && <p className="text-error text-sm">{errors.category}</p>}
       </div>
 
       {/* Stock Field */}
@@ -170,7 +171,7 @@ export default function ProductForm({ product, onSuccess }: ProductFormProps) {
           required
           className="input input-bordered w-full"
         />
-        {errors.stock && <p className="text-red-500 text-sm">{errors.stock}</p>}
+        {errors.stock && <p className="text-error text-sm">{errors.stock}</p>}
       </div>
 
       {/* Submit Button */}

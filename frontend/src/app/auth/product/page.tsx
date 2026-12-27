@@ -42,24 +42,24 @@ export default function AdminProductsPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen">
+      <div className="flex justify-center py-20">
         <span className="loading loading-spinner loading-lg"></span>
       </div>
     );
   }
 
   return (
-    <div className="card bg-base-100 shadow-xl">
-      <div className="card-body">
-        <h1 className="card-title text-2xl font-bold mb-6">Admin Products</h1>
+    <div>
+      <div>
+        <h1 className="display text-5xl mb-8">Manage products</h1>
         <button
           onClick={() => router.push('/auth/product/new')}
           className="btn btn-primary w-full sm:w-auto mb-4"
         >
-          Add New Product
+          Add product
         </button>
         <div className="overflow-x-auto">
-          <table className="table table-zebra w-full">
+          <table className="table w-full">
             <thead>
               <tr>
                 <th className="text-sm md:text-base">Name</th>
@@ -78,7 +78,8 @@ export default function AdminProductsPage() {
                     <div className="flex flex-wrap gap-2 -mr-8">
                       <button
                         onClick={() => router.push(`/auth/product/edit/${product.id}`)}
-                        className="btn btn-sm btn-warning"
+                        className="btn btn-sm btn-outline"
+                        aria-label={`Edit ${product.name}`}
                       >
                         <FaRegEdit className="text-lg" />
                       </button>
@@ -87,7 +88,7 @@ export default function AdminProductsPage() {
                         message="Are you sure you want to delete this product?"
                         onConfirm={() => handleDelete(product.id)}
                       >
-                        <button className="btn btn-sm btn-error">
+                        <button className="btn btn-sm btn-outline" aria-label={`Delete ${product.name}`}>
                           <MdDeleteOutline className="text-lg" />
                         </button>
                       </ConfirmationDialog>

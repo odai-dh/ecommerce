@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import axios from 'axios';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
@@ -17,7 +18,6 @@ export default function LoginPage() {
     e.preventDefault();
     try {
       const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/users/login`, formData);
-      console.log('Login successful:', response.data);
       localStorage.setItem('token', response.data.token); // Store JWT token
       router.push('/auth/profile'); // Redirect to home page
     } catch (err: any) {
@@ -26,13 +26,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex justify-center items-center h-screen bg-base-200">
-      <div className="card w-96 bg-base-100 shadow-xl">
-        <div className="card-body">
-          <h1 className="text-2xl font-bold text-center mb-4" id='login-heading'>
-            Login
+    <div className="flex justify-center">
+      <div className="w-full max-w-md">
+        <div>
+          <h1 className="display text-5xl mb-8" id='login-heading'>
+            Log in
           </h1>
-          {error && (<p className="text-red-500 text-center mb-4" aria-live="polite">
+          {error && (<p className="text-error mb-4" aria-live="polite">
             {error}
           </p>
           )}
@@ -43,6 +43,7 @@ export default function LoginPage() {
               </label>
               <input
                 type="email"
+                id="email"
                 name="email"
                 placeholder="Email"
                 value={formData.email}
@@ -57,6 +58,7 @@ export default function LoginPage() {
               </label>
               <input
                 type="password"
+                id="password"
                 name="password"
                 placeholder="Password"
                 value={formData.password}
@@ -65,9 +67,15 @@ export default function LoginPage() {
                 aria-required="true"
               />
             </div>
-            <button type="submit" className="btn btn-primary w-full" aria-label="Submit login form">
-              Login
+            <button type="submit" className="btn btn-primary btn-lg mt-2 w-full">
+              Log in
             </button>
+            <p className="mt-5">
+              New here?{' '}
+              <Link href="/auth/register" className="underline underline-offset-4">
+                Create an account
+              </Link>
+            </p>
           </form>
         </div>
       </div>
