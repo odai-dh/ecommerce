@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { fillEmptyShop } from '../data/addSampleProducts.js';
 
 const RETRY_DELAY = 30 * 1000;
 
@@ -12,6 +13,13 @@ const connectDB = async () => {
     console.error(`❌ MongoDB Connection Error: ${error.message}`);
     console.error('⚠️  Trying again in 30 seconds. Check that the database is running and MONGO_URI is right.');
     setTimeout(connectDB, RETRY_DELAY);
+    return;
+  }
+
+  try {
+    await fillEmptyShop();
+  } catch (error) {
+    console.error(`Could not add the sample products: ${error.message}`);
   }
 };
 
