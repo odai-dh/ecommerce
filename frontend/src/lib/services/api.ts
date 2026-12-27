@@ -42,8 +42,9 @@ export const getAllProducts = async (): Promise<Product[]> => {
 };
 
 export const getAllAuthProducts = async (): Promise<Product[]> => {
-  const response = await axiosInstance.get('/products/auth');
-  return response.data;
+  const response = await axiosInstance.get('/products/auth?limit=100');
+  // The API pages its results; older versions return a bare array
+  return response.data.products ?? response.data;
 };
 
 // GET Single Product
