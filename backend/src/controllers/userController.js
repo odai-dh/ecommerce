@@ -20,6 +20,14 @@ const validatePassword = (password) => {
   return errors;
 };
 
+// The role in the token only decides what the site shows; requireAdmin checks the database.
+const signToken = (user) =>
+  jwt.sign(
+    { id: user._id, email: user.email, name: user.name, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: '1h' }
+  );
+
 // Register a new user
 export const registerUserController = async (req, res) => {
   try {
@@ -46,12 +54,9 @@ export const registerUserController = async (req, res) => {
     // Hash the password
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
-    console.log('Hashed Password:', hashedPassword);
 
     // Create the user
-    const user = await createUser({ name, email, password: hashedPassword });
-    console.log('User created:', user);
-
+    const user = await createUser({ name, email: normalizedEmail, password: hashedPassword });
 
     res.status(201).json({ message: 'User registered successfully', user: { id: user._id, name: user.name, email: user.email } });
   } catch (error) {
@@ -72,7 +77,8 @@ export const loginUserController = async (req, res) => {
 
     // Find the user by email
     const normalizedEmail = email.toLowerCase().trim();
-    const user = await findUserByEmail(normalizedEmail);
+    // Older accounts were saved with the email exactly as typed
+    const user = (await findUserByEmail(normalizedEmail)) || (await findUserByEmail(email.trim()));
     if (!user) {
       return res.status(400).json({ message: 'Invalid email or password' });
     }
@@ -84,11 +90,7 @@ export const loginUserController = async (req, res) => {
     }
 
     // Generate a JWT
-    const token = jwt.sign(
-        { id: user._id, email: user.email, name: user.name },
-        process.env.JWT_SECRET,
-        { expiresIn: '1h' }
-      );
+    const token = signToken(user);
     res.status(200).json({ message: 'Login successful', token });
   } catch (error) {
     console.error('Error logging in user:', error.message);
@@ -98,7 +100,7 @@ export const loginUserController = async (req, res) => {
 
 export const updateUserProfileController = async (req, res) => {
     try {
-      const userId = req.user.id; // Extracted from the JWT token Look it up, how i can estract data frome jwt token
+      const userId = req.user.id; // Extracted from the JWT token
       const { name, email, password } = req.body;
   
       // Validate input
@@ -107,8 +109,18 @@ export const updateUserProfileController = async (req, res) => {
       }
   
       // Prepare updated fields
-      const updatedFields = { name, email };
+      const normalizedEmail = email.toLowerCase().trim();
+      const emailOwner = await findUserByEmail(normalizedEmail);
+      if (emailOwner && emailOwner._id.toString() !== userId) {
+        return res.status(400).json({ message: 'User with this email already exists' });
+      }
+
+      const updatedFields = { name, email: normalizedEmail };
       if (password) {
+        const passwordErrors = validatePassword(password);
+        if (passwordErrors.length > 0) {
+          return res.status(400).json({ message: passwordErrors.join('. ') });
+        }
         const salt = await bcrypt.genSalt(10);
         updatedFields.password = await bcrypt.hash(password, salt);
       }
@@ -121,7 +133,13 @@ export const updateUserProfileController = async (req, res) => {
         return res.status(404).json({ message: 'User not found' });
       }
   
-      res.status(200).json({ message: 'Profile updated successfully', user: updatedUser });
+      // A new token, so the site shows the new name and email straight away
+      const token = signToken(updatedUser);
+      res.status(200).json({
+        message: 'Profile updated successfully',
+        token,
+        user: { id: updatedUser._id, name: updatedUser.name, email: updatedUser.email },
+      });
     } catch (error) {
       console.error('Error updating profile:', error.message);
       res.status(500).json({ message: 'Internal server error' });

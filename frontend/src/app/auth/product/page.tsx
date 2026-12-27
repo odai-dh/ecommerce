@@ -12,6 +12,7 @@ import { FaRegEdit } from "react-icons/fa";
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const router = useRouter();
 
   useEffect(() => {
@@ -20,7 +21,11 @@ export default function AdminProductsPage() {
         const data = await getAllAuthProducts();
         setProducts(data);
       } catch (error: any) {
-        alert(error.message || 'Failed to fetch products');
+        setError(
+          error.response?.status === 403
+            ? 'Only an admin can manage products.'
+            : 'The products didn\'t load. Refresh the page to try again.'
+        );
       } finally {
         setLoading(false);
       }
@@ -47,6 +52,8 @@ export default function AdminProductsPage() {
       </div>
     );
   }
+
+  if (error) return <p className="text-lg">{error}</p>;
 
   return (
     <div>

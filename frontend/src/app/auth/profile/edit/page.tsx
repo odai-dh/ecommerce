@@ -28,8 +28,6 @@ export default function EditProfilePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      console.log('Form Data:', formData); // Debugging
-
       const token = localStorage.getItem('token');
       const response = await axios.put(
         `${process.env.NEXT_PUBLIC_API_URL}/users/profile`,
@@ -40,7 +38,7 @@ export default function EditProfilePage() {
           },
         }
       );
-      console.log('Profile updated:', response.data);
+      localStorage.setItem('token', response.data.token);
       router.push('/auth/profile'); // Redirect to profile page after successful update
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to update profile');

@@ -4,13 +4,34 @@ import Product from '../models/productModel.js';
 // Create a new order
 export const createOrder = async (req, res) => {
   try {
-    const { items, shippingAddress, paymentIntentId, totalPrice } = req.body;
+    const { items, shippingAddress, paymentIntentId } = req.body;
     const userId = req.user.id; // From JWT token
 
     // Validate items
-    if (!items || items.length === 0) {
+    if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ message: 'No items in order' });
     }
+    if (items.some((item) => !Number.isInteger(item.quantity) || item.quantity < 1)) {
+      return res.status(400).json({ message: 'Each item needs a quantity of at least 1' });
+    }
+
+    // Names and prices come from the shop, never from the request
+    const orderItems = [];
+    for (const item of items) {
+      const product = await Product.findOne({ id: Number(item.productId) });
+      if (!product) {
+        return res.status(400).json({ message: 'A product in this order no longer exists' });
+      }
+      orderItems.push({
+        productId: product.id,
+        name: product.name,
+        image: product.image,
+        price: product.price,
+        quantity: item.quantity,
+      });
+    }
+    const totalPrice =
+      Math.round(orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100) / 100;
 
     // Validate shipping address
     if (!shippingAddress || !shippingAddress.name || !shippingAddress.email || !shippingAddress.address) {
@@ -20,7 +41,7 @@ export const createOrder = async (req, res) => {
     // Create the order
     const order = new Order({
       userId,
-      items,
+      items: orderItems,
       shippingAddress,
       paymentIntentId,
       totalPrice,
@@ -29,16 +50,14 @@ export const createOrder = async (req, res) => {
       status: 'processing',
     });
 
-    // Decrease stock for each product
-    for (const item of items) {
-      const product = await Product.findOne({ id: item.productId });
-      if (product) {
-        product.stock = Math.max(0, product.stock - item.quantity);
-        await product.save();
-      }
-    }
-
     await order.save();
+
+    // Decrease stock for each product, never below zero
+    for (const item of orderItems) {
+      await Product.updateOne({ id: item.productId }, [
+        { $set: { stock: { $max: [0, { $subtract: ['$stock', item.quantity] }] } } },
+      ]);
+    }
 
     res.status(201).json({
       message: 'Order created successfully',
@@ -90,7 +109,7 @@ export const getOrderById = async (req, res) => {
   }
 };
 
-// Get all orders (admin only - for future use)
+// Get all orders (admin only)
 export const getAllOrders = async (req, res) => {
   try {
     const {

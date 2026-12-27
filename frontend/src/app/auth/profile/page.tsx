@@ -6,7 +6,7 @@ import { getUserFromToken } from '../../../hooks/useAuth'
 
 export default function ProfilePage() {
   const router = useRouter();
-  const [user, setUser] = useState<{ id: string; email: string; name?: string } | null>(null); // Added `name` to the type
+  const [user, setUser] = useState<{ id: string; email: string; name?: string; role?: string } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -60,12 +60,14 @@ export default function ProfilePage() {
           >
             Edit profile
           </button>
-          <button
+          {user.role === 'admin' && (
+            <button
               onClick={() => router.push('/auth/product')}
               className="btn btn-secondary"
             >
               Manage products
             </button>
+          )}
         </div>
       </div>
     </div>

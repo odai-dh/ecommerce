@@ -45,8 +45,8 @@ export default function CheckoutForm({ total }: { total: number }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: total * 100, // Convert to cents
-          currency: 'usd',
+          items: cartItems.map(({ id, quantity }) => ({ id, quantity })),
+          expectedTotal: total,
         }),
       });
   
@@ -56,11 +56,11 @@ export default function CheckoutForm({ total }: { total: number }) {
         throw new Error(result.error || 'Failed to create payment intent');
       }
   
-      const { paymentIntent } = result;
+      const { id: paymentIntentId, clientSecret } = result;
   
       // Confirm card payment
       const { error: confirmError } = await stripe.confirmCardPayment(
-        paymentIntent.client_secret!,
+        clientSecret,
         {
           payment_method: {
             card: elements.getElement(CardElement)!,
@@ -91,14 +91,10 @@ export default function CheckoutForm({ total }: { total: number }) {
             {
               items: cartItems.map(item => ({
                 productId: item.id,
-                name: item.name,
-                image: item.image,
-                price: item.price,
                 quantity: item.quantity,
               })),
               shippingAddress: data,
-              paymentIntentId: paymentIntent.id,
-              totalPrice: total,
+              paymentIntentId,
             },
             {
               headers: {

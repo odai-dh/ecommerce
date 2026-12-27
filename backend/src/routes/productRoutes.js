@@ -1,5 +1,5 @@
 import express from 'express';
-import { authenticate } from '../middleware/authMiddleware.js';
+import { authenticate, requireAdmin } from '../middleware/authMiddleware.js';
 
 
 import {
@@ -13,10 +13,10 @@ import {
 const router = express.Router();
 
 router.get('/', getProductsController);
-router.get('/auth', authenticate, getProductsController);
+router.get('/auth', authenticate, requireAdmin, getProductsController);
 router.get('/:id',  getProductByIdController);
-router.post('/', authenticate, createProductController);
-router.put('/:id', authenticate, updateProductController);
-router.delete('/:id', authenticate, deleteProductController);
+router.post('/', authenticate, requireAdmin, createProductController);
+router.put('/:id', authenticate, requireAdmin, updateProductController);
+router.delete('/:id', authenticate, requireAdmin, deleteProductController);
 
 export default router;

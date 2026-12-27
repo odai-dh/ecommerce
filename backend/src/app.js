@@ -6,12 +6,17 @@ import orderRoutes from './routes/orderRoutes.js';
 
 const app = express();
 
+// Render sits in front of the app; without this, the login rate limit
+// counts every visitor as one.
+app.set('trust proxy', 1);
+
 // CORS configuration
 app.use(
   cors({
     origin: [
       'http://localhost:3000',
       'https://sellby.netlify.app',
+      /^https:\/\/deploy-preview-\d+--sellby\.netlify\.app$/,
     ],
     credentials: true,
   })

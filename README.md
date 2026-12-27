@@ -35,8 +35,8 @@ This is a full-stack **Ecommerce Application** built with **Next.js** for the fr
 - MongoDB database for storing product and user data.
 - Sequential product IDs for better readability.
 - **Authentication and Authorization**:
-  - Users must log in to perform actions like creating, updating, or deleting products.
-  - Protected routes ensure only authenticated users can modify the database.
+  - Users must log in to see their profile and orders.
+  - Only admins can create, update or delete products.
 
 
 ---
@@ -141,11 +141,18 @@ Backend API: http://localhost:5001
 - The token is used to authenticate requests to protected routes.
 
 ### Authorization
-- Only authenticated users can perform the following actions:
+- Only admins can perform the following actions:
   ・ Add a new product.
   ・ Update an existing product.
   ・ Delete a product.
-- Unauthorized users attempting to access protected routes will receive a 401 Unauthorized response.
+- Requests without a valid login receive a 401 Unauthorized response. Logged-in customers who are not admins receive a 403 Forbidden response.
+- To make an account an admin, register it on the site, then run this in the `backend` folder:
+
+```bash
+npm run make-admin -- you@example.com
+```
+
+  Log out and in again afterwards.
 
 ### Security
 -  Passwords are hashed using bcrypt before being stored in the database.

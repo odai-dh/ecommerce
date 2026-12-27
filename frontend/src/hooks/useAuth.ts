@@ -5,7 +5,7 @@ export const getUserFromToken = () => {
   if (!token) return null;
 
   try {
-    const decoded: { id: string; email: string; name?: string; exp: number } = jwtDecode(token);
+    const decoded: { id: string; email: string; name?: string; role?: string; exp: number } = jwtDecode(token);
     const currentTime = Date.now() / 1000; // Current time in seconds
     if (decoded.exp < currentTime) {
       localStorage.removeItem('token'); // Remove expired token

@@ -50,11 +50,12 @@ export const getProducts = async (req, res) => {
     // Build search query
     const query = {};
 
-    // Search by name or description
+    // Search by name or description, as plain text
     if (search) {
+      const term = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } }
+        { name: { $regex: term, $options: 'i' } },
+        { description: { $regex: term, $options: 'i' } }
       ];
     }
 
