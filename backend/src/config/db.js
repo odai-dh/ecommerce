@@ -1,14 +1,17 @@
 import mongoose from 'mongoose';
 
+const RETRY_DELAY = 30 * 1000;
+
+// Mongoose reconnects by itself after a dropped connection, but never retries a
+// failed first one. Without this, a paused database would need a manual restart.
 const connectDB = async () => {
   try {
-    // Remove deprecated options - no longer needed in Mongoose 6+
     await mongoose.connect(process.env.MONGO_URI);
     console.log('✅ MongoDB Connected Successfully');
   } catch (error) {
     console.error(`❌ MongoDB Connection Error: ${error.message}`);
-    // Don't exit - let the server run even if DB fails initially
-    console.error('⚠️  Server will continue running. Check your MONGO_URI environment variable.');
+    console.error('⚠️  Trying again in 30 seconds. Check that the database is running and MONGO_URI is right.');
+    setTimeout(connectDB, RETRY_DELAY);
   }
 };
 
